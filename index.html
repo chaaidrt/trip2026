@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shenzhen × Hong Kong Trip Planner · 14–20 Dec 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ee; --panel:#fffdf9; --ink:#1d1b19; --muted:#6f6a63; --line:#e6e0d6;
+  --sz:#c8102e; --sz-soft:#fbe7ea; --hk:#0b6e6e; --hk-soft:#e2f2f1;
+  --book:#3b3a8f; --book-soft:#ebeafb; --warn:#b45309; --warn-soft:#fef3c7;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:"Space Grotesk",monospace;font-variant-numeric:tabular-nums}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:rgba(246,243,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1400px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand h1{font-family:"Space Grotesk",sans-serif;font-size:22px;margin:0;letter-spacing:-.02em}
+.brand h1 .x{color:var(--muted);font-weight:500}
+.brand h1 .sz{color:var(--sz)} .brand h1 .hk{color:var(--hk)}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.totals{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip b{font-weight:600}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 12px;font-size:13px}
+.btn:hover{border-color:#cfc6b8}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.ghost{background:transparent}
+.btn.danger{color:#b91c1c}
+
+/* Layout */
+.layout{max-width:1400px;margin:0 auto;padding:18px 20px 60px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel-head{padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0 0 10px;font-size:16px}
+.planner{position:sticky;top:84px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
+
+/* Filters */
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;font-size:13px}
+.seg button.on{background:var(--panel);box-shadow:var(--shadow);font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cat{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.cat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{flex:1;min-width:160px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:16px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.card[draggable=true]{cursor:grab}
+.ph{position:relative;aspect-ratio:16/10;background:#ddd;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;padding:10px}
+.ph .fallback .em{font-size:34px;line-height:1}
+.ph .fallback small{font-size:11px;opacity:.85;font-family:"Space Grotesk",monospace;word-break:break-all}
+.ph .tag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92)}
+.ph .tag.sz{color:var(--sz)} .ph .tag.hk{color:var(--hk)}
+.usedtag{position:absolute;top:8px;right:8px;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--ink);color:#fff;z-index:2}
+.cbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cbody h3{margin:0;font-size:14.5px;line-height:1.3}
+.zh{color:var(--muted);font-size:12.5px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.meta .price{color:var(--ink);font-weight:600}
+.desc{font-size:13px;color:#3d3a36;margin:2px 0 0}
+.tip{font-size:12.5px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:4px 8px;margin-top:2px}
+.cfoot{display:flex;gap:6px;margin-top:auto;padding-top:8px;align-items:center}
+.cfoot .btn{padding:5px 10px}
+.cfoot a{font-size:12.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;color:var(--muted);font-size:12px;padding:0;text-decoration:underline}
+
+/* Days */
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.day{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 10px;text-align:left;line-height:1.2}
+.day small{display:block;font-size:11px;color:var(--muted)}
+.day.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.day.on small{color:#d6d1c8}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dayinfo{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.dayinfo b{color:var(--ink);font-weight:600}
+.timeline{flex:1;overflow-y:auto;padding:14px 16px 6px;min-height:200px}
+.timeline.dragover{background:var(--hk-soft);outline:2px dashed var(--hk);outline-offset:-8px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;border:1.5px dashed var(--line);border-radius:12px;font-size:13.5px}
+.item{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);position:relative}
+.item:last-child{border-bottom:0}
+.time{font-family:"Space Grotesk",monospace;font-size:13.5px;font-weight:700;line-height:1.25}
+.time .to{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.time .ampm{font-size:11px;letter-spacing:.04em}
+.ibody{display:flex;gap:10px;min-width:0}
+.thumb{width:58px;height:58px;border-radius:9px;flex:0 0 auto;overflow:hidden;position:relative;background:#ddd}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ititle{font-weight:600;font-size:14px;line-height:1.3}
+.isub{font-size:12.5px;color:var(--muted)}
+.inote{font-size:12.5px;margin-top:2px;color:#3d3a36;white-space:pre-wrap}
+.icost{font-size:12.5px;font-weight:600;margin-top:2px}
+.iact{display:flex;gap:8px;margin-top:4px}
+.item.booking .ititle::before{content:"🔒 ";}
+.item.booking{background:linear-gradient(90deg,var(--book-soft),transparent 70%);margin:0 -16px;padding-left:16px;padding-right:16px}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:1px;font-weight:600}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.book{background:var(--book-soft);color:var(--book)}
+.dayfoot{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.gap{font-size:12px;color:var(--muted);padding:2px 0 2px 130px;font-style:italic}
+
+/* Dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,18,16,.45)}
+.dhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.dhead h3{margin:0;font-size:16px}
+.dbody{padding:16px 18px;display:grid;gap:12px}
+.dfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.row > *{flex:1}
+.tpick{display:flex;gap:4px;align-items:center}
+.tpick select{padding:7px 6px}
+.preview{font-family:"Space Grotesk",monospace;font-weight:700;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:15px}
+.hint{font-size:12px;color:var(--muted)}
+
+/* Mobile */
+.mtabs{display:none}
+@media (max-width:900px){
+  header{position:static}
+  .layout{grid-template-columns:1fr;padding-bottom:90px}
+  .planner{position:static;max-height:none}
+  .layout[data-view=lib] .planner,.layout[data-view=plan] .library{display:none}
+  .mtabs{display:flex;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);border-radius:999px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .mtabs button{border:0;background:transparent;color:#cfc9bf;padding:8px 16px;border-radius:999px;font-size:13.5px}
+  .mtabs button.on{background:#fff;color:var(--ink);font-weight:600}
+  .totals{margin-left:0}
+  .item{grid-template-columns:96px 1fr}
+  .gap{padding-left:108px}
+}
+
+/* Print */
+#printView{display:none}
+@media print{
+  header,.layout,.mtabs,dialog{display:none!important}
+  #printView{display:block;padding:0 10px;font-size:12px}
+  #printView h1{font-size:18px;margin:0 0 6px}
+  #printView h2{font-size:14px;margin:16px 0 6px;border-bottom:1px solid #999;padding-bottom:3px}
+  #printView table{width:100%;border-collapse:collapse}
+  #printView td{border-bottom:1px solid #ddd;padding:4px 6px;vertical-align:top}
+  #printView td.t{white-space:nowrap;font-weight:700;width:150px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <h1><span class="sz">Shenzhen</span> <span class="x">×</span> <span class="hk">Hong Kong</span></h1>
+      <p>14–20 Dec 2026 · เลือกสถานที่ แล้วจัดเวลาเอง</p>
+    </div>
+    <div class="totals" id="totals"></div>
+    <div class="actions">
+      <button class="btn" id="btnSettings">⚙️ เรท & ราคา</button>
+      <button class="btn" id="btnExport">⬇️ Export</button>
+      <button class="btn" id="btnImport">⬆️ Import</button>
+      <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+      <input type="file" id="fileImport" accept="application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<main class="layout" id="layout" data-view="lib">
+  <!-- Library -->
+  <section class="panel library">
+    <div class="panel-head">
+      <h2>📍 สถานที่น่าไป <span class="hint" id="libCount"></span></h2>
+      <div class="filters">
+        <div class="seg" id="citySeg">
+          <button data-city="all" class="on">ทั้งหมด</button>
+          <button data-city="sz">🇨🇳 Shenzhen</button>
+          <button data-city="hk">🇭🇰 Hong Kong</button>
+        </div>
+        <input class="search" id="search" placeholder="ค้นหา เช่น night, dim sum, 华强北">
+        <button class="btn" id="btnCustomPlace">＋ เพิ่มสถานที่เอง</button>
+      </div>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- Planner -->
+  <section class="panel planner">
+    <div class="panel-head">
+      <h2>🗓️ ตารางของเรา</h2>
+      <div class="days" id="days"></div>
+      <div class="dayinfo" id="dayinfo"></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="dayfoot">
+      <span id="dayTotal"></span>
+      <button class="btn" id="btnCustomItem">＋ เพิ่มรายการเอง (เดินทาง / กิน / พัก)</button>
+    </div>
+  </section>
+</main>
+
+<div class="mtabs" id="mtabs">
+  <button data-v="lib" class="on">📍 สถานที่</button>
+  <button data-v="plan">🗓️ ตาราง <span id="mCount"></span></button>
+</div>
+
+<div id="printView"></div>
+
+<!-- Add / edit schedule item -->
+<dialog id="itemDlg">
+  <form method="dialog" id="itemForm">
+    <div class="dhead"><h3 id="itemDlgTitle">เพิ่มลงตาราง</h3></div>
+    <div class="dbody">
+      <label class="f" id="fTitleWrap">ชื่อรายการ<input id="fTitle" required></label>
+      <label class="f">วัน<select id="fDay"></select></label>
+      <div class="row">
+        <label class="f">เริ่ม
+          <span class="tpick">
+            <select id="fH"></select>:<select id="fM"></select>
+            <select id="fAP"><option>AM</option><option>PM</option></select>
+          </span>
+        </label>
+        <label class="f">ใช้เวลา
+          <span class="tpick">
+            <select id="fDH"></select> ชม.
+            <select id="fDM"><option>0</option><option>15</option><option>30</option><option>45</option></select> นาที
+          </span>
+        </label>
+      </div>
+      <div class="preview" id="fPreview"></div>
+      <div class="row" id="fCostRow">
+        <label class="f">ราคา / คน<input id="fPrice" type="number" min="0" step="any"></label>
+        <label class="f">สกุลเงิน<select id="fCur"><option>CNY</option><option>HKD</option><option>THB</option></select></label>
+        <label class="f">จำนวนคน<input id="fPax" type="number" min="1" max="10"></label>
+      </div>
+      <label class="f">โน้ต (การเดินทาง, ร้านที่จะกิน, สิ่งที่ต้องจอง)<textarea id="fNote" rows="2"></textarea></label>
+      <div class="hint" id="fWarn"></div>
+    </div>
+    <div class="dfoot">
+      <button type="button" class="btn ghost" id="fCancel">ยกเลิก</button>
+      <button type="submit" class="btn primary" value="save">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Custom place -->
+<dialog id="placeDlg">
+  <form method="dialog" id="placeForm">
+    <div class="dhead"><h3>เพิ่มสถานที่ของเราเอง</h3></div>
+    <div class="dbody">
+      <label class="f">ชื่อ (EN / ไทย)<input id="pName" required></label>
+      <label class="f">ชื่อจีน (เอาไว้ให้แท็กซี่ดู)<input id="pZh"></label>
+      <div class="row">
+        <label class="f">เมือง<select id="pCity"><option value="sz">Shenzhen</option><option value="hk">Hong Kong</option></select></label>
+        <label class="f">หมวด<select id="pCat"></select></label>
+      </div>
+      <div class="row">
+        <label class="f">ย่าน<input id="pArea"></label>
+        <label class="f">ราคา / คน<input id="pPrice" type="number" min="0" step="any" value="0"></label>
+        <label class="f">ใช้เวลา (นาที)<input id="pDur" type="number" min="15" step="15" value="60"></label>
+      </div>
+      <label class="f">ลิงก์รูป (URL หรือ images/xxx.jpg)<input id="pImg" placeholder="images/my-place.jpg"></label>
+      <label class="f">รายละเอียด<textarea id="pDesc" rows="2"></textarea></label>
+    </div>
+    <div class="dfoot">
+      <button type="button" class="btn ghost" onclick="placeDlg.close()">ยกเลิก</button>
+      <button type="submit" class="btn primary">เพิ่ม</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Settings -->
+<dialog id="setDlg">
+  <form method="dialog" id="setForm">
+    <div class="dhead"><h3>เรทเงิน & ราคาที่ยังไม่ได้ใส่</h3></div>
+    <div class="dbody">
+      <div class="row">
+        <label class="f">1 CNY = ? THB<input id="sCNY" type="number" step="0.01"></label>
+        <label class="f">1 HKD = ? THB<input id="sHKD" type="number" step="0.01"></label>
+      </div>
+      <p class="hint">เรทตั้งต้นเป็นค่าประมาณ ช่วง ธ.ค. 2026 ใส่เรทจริงตอนแลกเงินได้เลย</p>
+      <div class="row">
+        <label class="f">ตั๋ว Disney 2 วัน (รวม 2 คน, THB)<input id="sDisneyTix" type="number" step="any"></label>
+        <label class="f">Disney's Hollywood Hotel (THB)<input id="sDisneyHotel" type="number" step="any"></label>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%">
+      <button type="button" class="btn danger" id="btnReset">ล้างตารางทั้งหมด (คืนค่าเริ่มต้น)</button>
+    </div>
+    <div class="dfoot"><button type="submit" class="btn primary">บันทึก</button></div>
+  </form>
+</dialog>
+
+<script>
+/* =========================================================
+   DATA — แก้ / เพิ่มสถานที่ได้ที่นี่
+   img: ใส่ไฟล์ไว้ในโฟลเดอร์ images/ ชื่อตาม id (เช่น images/sz-freesky.jpg)
+        หรือใส่ URL รูปตรง ๆ ก็ได้
+   price: ราคาต่อคนโดยประมาณ (~) ในสกุล cur — เช็คอีกทีก่อนไป
+   ========================================================= */
+const CATS = {
+  sight:{label:"เที่ยว / ชมวิว", em:"🏙️"},
+  nature:{label:"สวน / ริมน้ำ", em:"🌿"},
+  night:{label:"กลางคืน", em:"🌃"},
+  shop:{label:"ช้อปปิ้ง", em:"🛍️"},
+  food:{label:"ของกิน", em:"🥟"},
+  move:{label:"เดินทาง", em:"🚇"},
+};
+
+const PLACES = [
+  // ---------- SHENZHEN ----------
+  {id:"sz-freesky", city:"sz", cat:"sight", name:"Ping An Finance Centre — Free Sky 116", zh:"平安金融中心云际观光层", area:"Futian 福田", price:200, cur:"CNY", dur:90,
+   desc:"จุดชมวิวชั้น 116 ตึกที่สูงที่สุดในเซินเจิ้น มีทางเดินพื้นกระจก มองเห็นฝั่งฮ่องกง", tip:"ไปราว 4:30 PM ได้เห็นทั้งกลางวันและตอนไฟเปิด · จองออนไลน์ใช้พาสปอร์ต"},
+  {id:"sz-lianhuashan", city:"sz", cat:"nature", name:"Lianhuashan Park", zh:"莲花山公园", area:"Futian 福田", price:0, cur:"CNY", dur:90,
+   desc:"สวนใหญ่กลางเมือง เดินขึ้นเนินไม่ชัน บนยอดเห็นวิว Futian CBD เหมาะกับพ่อแม่", tip:"ใกล้โรงแรม เหมาะเป็นวันแรกเบา ๆ"},
+  {id:"sz-civic", city:"sz", cat:"night", name:"Civic Center & Futian CBD Lights", zh:"市民中心", area:"Futian 福田", price:0, cur:"CNY", dur:60,
+   desc:"อาคารหลังคาปีกนกยักษ์ ตอนค่ำตึกรอบ ๆ มีโชว์ไฟ LED", tip:"โชว์ไฟไม่ได้มีทุกคืน เช็ควันก่อนไป"},
+  {id:"sz-cocopark", city:"sz", cat:"shop", name:"COCO Park", zh:"购物公园", area:"Futian 福田", price:0, cur:"CNY", dur:120,
+   desc:"ห้าง + ร้านอาหารเยอะ ทางใต้ดินเชื่อมไปตึก Ping An ได้", tip:"Metro ลง Shopping Park (购物公园)"},
+  {id:"sz-huaqiangbei", city:"sz", cat:"shop", name:"Huaqiangbei Electronics Market", zh:"华强北", area:"Futian 福田", price:0, cur:"CNY", dur:150,
+   desc:"ตลาดอิเล็กทรอนิกส์ใหญ่ที่สุดในโลก มีทั้ง gadget, อุปกรณ์มือถือ, โดรน", tip:"ต่อราคาได้ · ตึก SEG Plaza ของเยอะสุด"},
+  {id:"sz-wotw", city:"sz", cat:"sight", name:"Window of the World", zh:"世界之窗", area:"Nanshan 南山 (OCT)", price:220, cur:"CNY", dur:270,
+   desc:"สวนสนุกจำลองแลนด์มาร์กทั่วโลก มีหอไอเฟลขนาด 1:3 ขึ้นไปชมวิวได้", tip:"รอบกลางคืนถูกกว่า (~CNY 100–120) · Metro ลง Window of the World"},
+  {id:"sz-octharbour", city:"sz", cat:"night", name:"OCT Harbour (Happy Coast)", zh:"欢乐海岸", area:"Nanshan 南山", price:0, cur:"CNY", dur:150,
+   desc:"ย่านริมทะเลสาบ ร้านอาหาร คาเฟ่ บรรยากาศดีตอนค่ำ", tip:"ต่อจาก Window of the World ได้ ใกล้กัน"},
+  {id:"sz-octloft", city:"sz", cat:"sight", name:"OCT-LOFT Creative Culture Park", zh:"华侨城创意文化园", area:"Nanshan 南山", price:0, cur:"CNY", dur:90,
+   desc:"โรงงานเก่าที่กลายเป็นย่านอาร์ต แกลเลอรี่ ร้านกาแฟ ถ่ายรูปสวย"},
+  {id:"sz-bay", city:"sz", cat:"nature", name:"Shenzhen Bay Park", zh:"深圳湾公园", area:"Nanshan 南山", price:0, cur:"CNY", dur:90,
+   desc:"ทางเดินเลียบอ่าวยาวหลายกิโล มองเห็นฝั่งฮ่องกง ลมเย็น เดินสบาย"},
+  {id:"sz-talent", city:"sz", cat:"night", name:"Talent Park", zh:"人才公园", area:"Nanshan 南山", price:0, cur:"CNY", dur:60,
+   desc:"จุดชมวิวตึกริมอ่าว Shenzhen Bay ตอนค่ำ ไฟสวยมาก", tip:"ไปตอนพระอาทิตย์ตก (~5:45 PM) แล้วต่อ MixC"},
+  {id:"sz-mixc", city:"sz", cat:"shop", name:"Shenzhen Bay MixC", zh:"深圳湾万象城", area:"Nanshan 南山", price:0, cur:"CNY", dur:120,
+   desc:"ห้างใหญ่ ร้านอาหารดี ๆ ใกล้ Talent Park"},
+  {id:"sz-seaworld", city:"sz", cat:"night", name:"Sea World Shekou", zh:"海上世界", area:"Shekou 蛇口", price:0, cur:"CNY", dur:120,
+   desc:"ลานรอบเรือสำราญเก่า Minghua ร้านอาหารนานาชาติ มีน้ำพุดนตรีตอนค่ำ"},
+  {id:"sz-nantou", city:"sz", cat:"sight", name:"Nantou Ancient City", zh:"南头古城", area:"Nanshan 南山", price:0, cur:"CNY", dur:90,
+   desc:"เมืองเก่าอายุกว่าพันปี ปรับเป็นตรอกคาเฟ่และร้านเล็ก ๆ น่าเดิน"},
+  {id:"sz-dafen", city:"sz", cat:"sight", name:"Dafen Oil Painting Village", zh:"大芬油画村", area:"Longgang 龙岗", price:0, cur:"CNY", dur:120,
+   desc:"หมู่บ้านจิตรกร ซื้อภาพสีน้ำมันหรือสั่งวาดได้", tip:"ไกลจากโรงแรม ~40–50 นาที"},
+  {id:"sz-dongmen", city:"sz", cat:"shop", name:"Dongmen Pedestrian Street", zh:"东门步行街", area:"Luohu 罗湖", price:0, cur:"CNY", dur:120,
+   desc:"ถนนคนเดินเก่าแก่ ของกินข้างทาง เสื้อผ้าราคาถูก"},
+  {id:"sz-dimsum", city:"sz", cat:"food", name:"Dim sum — Dian Du De", zh:"点都德", area:"หลายสาขา (Futian)", price:80, cur:"CNY", dur:75,
+   desc:"ติ่มซำกวางตุ้งชื่อดัง กุ้งหมูฮะเก๋า ซาลาเปาลาวา", tip:"คนเยอะ ไปก่อน 11:00 AM"},
+  {id:"sz-hotpot", city:"sz", cat:"food", name:"Chaoshan Beef Hotpot", zh:"潮汕牛肉火锅", area:"หลายสาขา", price:120, cur:"CNY", dur:90,
+   desc:"หม้อไฟเนื้อสดแบบแต้จิ๋ว หั่นตามส่วน ซุปใส ผู้ใหญ่ชอบ"},
+  {id:"sz-milktea", city:"sz", cat:"food", name:"HEYTEA / CHAGEE milk tea", zh:"喜茶 / 霸王茶姬", area:"ทุกห้าง", price:20, cur:"CNY", dur:20,
+   desc:"ชานมต้นตำรับจีน สั่งผ่าน mini-program ใน WeChat/Alipay ได้"},
+  {id:"mv-sz-airport", city:"sz", cat:"move", name:"DiDi → Shenzhen Bao'an Airport", zh:"深圳宝安国际机场 T3", area:"Futian → Bao'an", price:90, cur:"CNY", dur:50,
+   desc:"เรียก DiDi จากโรงแรมไปสนามบิน (ราคาต่อคัน)", tip:"ใส่จำนวนคน = 1 เพราะคิดต่อคัน"},
+  {id:"mv-border", city:"hk", cat:"move", name:"Futian Port → Lok Ma Chau → MTR", zh:"福田口岸 → 落马洲", area:"Shenzhen → Hong Kong", price:55, cur:"HKD", dur:100,
+   desc:"ข้ามแดนที่ด่าน Futian (ใกล้โรงแรม) แล้วนั่ง MTR East Rail เข้าเมือง ต่อ Island Line ไป Sai Ying Pun", tip:"ใช้ Octopus / บัตรเครดิต contactless แตะได้เลย"},
+
+  // ---------- HONG KONG ----------
+  {id:"hk-peak", city:"hk", cat:"sight", name:"Victoria Peak — Peak Tram + Sky Terrace 428", zh:"山頂纜車 + 凌霄閣摩天台428", area:"Central → The Peak", price:149, cur:"HKD", dur:150,
+   desc:"วิวอ่าววิคตอเรียมุมสูงที่ดังที่สุดของฮ่องกง", tip:"Sky Pass (tram ไป-กลับ + Sky Terrace) เริ่ม ~HK$149 ออนไลน์ · ไปก่อนพระอาทิตย์ตก"},
+  {id:"hk-escalator", city:"hk", cat:"sight", name:"Mid-Levels Escalator & SoHo", zh:"中環至半山自動扶梯", area:"Central 中環", price:0, cur:"HKD", dur:60,
+   desc:"บันไดเลื่อนกลางแจ้งยาวที่สุดในโลก ผ่านย่านคาเฟ่ บาร์ สตรีทอาร์ต"},
+  {id:"hk-taikwun", city:"hk", cat:"sight", name:"Tai Kwun", zh:"大館", area:"Central 中環", price:0, cur:"HKD", dur:60,
+   desc:"อดีตสถานีตำรวจและคุกเก่า ปรับเป็นศูนย์ศิลปะ เข้าฟรี"},
+  {id:"hk-pmq", city:"hk", cat:"shop", name:"PMQ", zh:"元創方", area:"Central 中環", price:0, cur:"HKD", dur:60,
+   desc:"ตึกเก่าที่รวมร้านดีไซเนอร์ฮ่องกง ของฝากเก๋ ๆ"},
+  {id:"hk-kennedy", city:"hk", cat:"nature", name:"Sai Ying Pun & Kennedy Town Waterfront", zh:"西營盤 / 堅尼地城", area:"ใกล้ Ramada", price:0, cur:"HKD", dur:60,
+   desc:"ย่านเก่าใกล้โรงแรม เดินริมน้ำ ดูพระอาทิตย์ตก คาเฟ่ท้องถิ่น"},
+  {id:"hk-starferry", city:"hk", cat:"sight", name:"Star Ferry (Central ↔ TST)", zh:"天星小輪", area:"Central / TST", price:5, cur:"HKD", dur:20,
+   desc:"เรือข้ามฟากคลาสสิก ~10 นาที วิวอ่าวราคาถูกที่สุด"},
+  {id:"hk-symphony", city:"hk", cat:"night", name:"Avenue of Stars + Symphony of Lights", zh:"星光大道 / 幻彩詠香江", area:"Tsim Sha Tsui 尖沙咀", price:0, cur:"HKD", dur:60,
+   desc:"ทางเดินริมอ่าวฝั่งเกาลูน โชว์แสงสีบนตึกฝั่งเกาะฮ่องกง", tip:"โชว์ 8:00 PM ทุกคืน · เดินจาก The Kowloon Hotel ได้"},
+  {id:"hk-temple", city:"hk", cat:"night", name:"Temple Street Night Market", zh:"廟街夜市", area:"Jordan 佐敦", price:0, cur:"HKD", dur:90,
+   desc:"ตลาดกลางคืน ของกินริมทาง ร้านข้าวหม้อดิน หมอดู"},
+  {id:"hk-ladies", city:"hk", cat:"shop", name:"Ladies' Market", zh:"女人街", area:"Mong Kok 旺角", price:0, cur:"HKD", dur:90,
+   desc:"ตลาดของฝาก เสื้อผ้า ของจุกจิก ต่อราคาได้"},
+  {id:"hk-harbourcity", city:"hk", cat:"shop", name:"Harbour City & 1881 Heritage", zh:"海港城 / 1881", area:"Tsim Sha Tsui 尖沙咀", price:0, cur:"HKD", dur:120,
+   desc:"ห้างใหญ่ริมท่าเรือ + อาคารโคโลเนียลเก่าถ่ายรูปสวย"},
+  {id:"hk-westk", city:"hk", cat:"nature", name:"West Kowloon Art Park & M+", zh:"西九文化區 / M+", area:"West Kowloon 西九龍", price:0, cur:"HKD", dur:120,
+   desc:"สวนสนามหญ้าริมอ่าว วิวสวย + พิพิธภัณฑ์ M+", tip:"สวนฟรี · M+ มีค่าเข้า เช็คราคาในเว็บ"},
+  {id:"hk-disney", city:"hk", cat:"sight", name:"Hong Kong Disneyland", zh:"香港迪士尼樂園", area:"Lantau 大嶼山", price:0, cur:"HKD", dur:600,
+   desc:"ช่วง 20 Nov 2026 – 3 Jan 2027 มีอีเวนต์ Disney Christmas", tip:"จองแล้ว (ตั๋ว 2 วัน 18–19 Dec) · เช็คเวลาเปิด–ปิดในแอป Disney"},
+  {id:"hk-timhowan", city:"hk", cat:"food", name:"Tim Ho Wan", zh:"添好運", area:"หลายสาขา", price:100, cur:"HKD", dur:60,
+   desc:"ติ่มซำราคาย่อมเยาว์ที่เคยได้มิชลิน ซาลาเปาหมูแดงอบดังมาก"},
+  {id:"hk-australia", city:"hk", cat:"food", name:"Australia Dairy Company", zh:"澳洲牛奶公司", area:"Jordan 佐敦", price:60, cur:"HKD", dur:40,
+   desc:"ไข่คน + ขนมปัง + พุดดิ้งนม ร้านชาเย็นสไตล์ฮ่องกงแท้", tip:"คิวยาวแต่เดินเร็ว พนักงานดุเป็นเอกลักษณ์ 😅"},
+  {id:"hk-kams", city:"hk", cat:"food", name:"Kam's Roast Goose", zh:"甘牌燒鵝", area:"Wan Chai 灣仔", price:120, cur:"HKD", dur:60,
+   desc:"ห่านย่างร้านดัง หนังกรอบ"},
+  {id:"hk-maks", city:"hk", cat:"food", name:"Mak's Noodle", zh:"麥奀雲吞麵世家", area:"Central 中環", price:60, cur:"HKD", dur:40,
+   desc:"บะหมี่เกี๊ยวกุ้งชามเล็กสูตรดั้งเดิม"},
+  {id:"mv-disney", city:"hk", cat:"move", name:"MTR → Disneyland Resort", zh:"港鐵 → 迪士尼站", area:"เปลี่ยนสายที่ Sunny Bay", price:30, cur:"HKD", dur:60,
+   desc:"Tung Chung Line ไป Sunny Bay แล้วต่อ Disneyland Resort Line (รถไฟหน้าต่างมิกกี้)"},
+  {id:"mv-hk-airport", city:"hk", cat:"move", name:"→ Hong Kong Airport (T2)", zh:"香港國際機場", area:"Kowloon → Chek Lap Kok", price:100, cur:"HKD", dur:45,
+   desc:"Airport Express จาก Kowloon Station (เร็ว) หรือรถบัส A21 จาก Nathan Rd (ถูกกว่า ~1 ชม.)", tip:"ไฟลท์ 4:55 PM → ควรถึงสนามบิน ~1:55 PM"},
+];
+
+/* ---- วัน & การจองที่มีแล้ว (จากไฟล์ในโฟลเดอร์) ---- */
+const DAYS = [
+  {date:"2026-12-14", dow:"Mon", city:"sz", pax:4, stay:"IntercityHotel Shenzhen Futian Huanggang"},
+  {date:"2026-12-15", dow:"Tue", city:"sz", pax:4, stay:"IntercityHotel Shenzhen Futian Huanggang"},
+  {date:"2026-12-16", dow:"Wed", city:"sz", pax:4, stay:"IntercityHotel Shenzhen Futian Huanggang"},
+  {date:"2026-12-17", dow:"Thu", city:"both", pax:4, paxAfterNoon:2, stay:"Ramada Hong Kong Harbour View (Sai Ying Pun)"},
+  {date:"2026-12-18", dow:"Fri", city:"hk", pax:2, stay:"Disney's Hollywood Hotel"},
+  {date:"2026-12-19", dow:"Sat", city:"hk", pax:2, stay:"The Kowloon Hotel (TST)"},
+  {date:"2026-12-20", dow:"Sun", city:"hk", pax:2, stay:"— บินกลับ"},
+];
+
+// costKey → ราคาที่จ่ายแล้ว (THB) หรือดึงจาก settings
+const BOOKINGS = [
+  {id:"b1", day:"2026-12-14", start:"02:40", dur:240, title:"✈️ BKK → SZX · China Southern CZ8158", sub:"Suvarnabhumi T1 → Shenzhen Bao'an T3 · ถึง 6:40 AM · ไปกัน 4 คน", costTHB:9850+17340, costLabel:"ตั๋วไป-กลับพ่อแม่ + ขาไปเรา 2 คน"},
+  {id:"b2", day:"2026-12-14", start:"14:00", dur:30, title:"🏨 Check-in IntercityHotel Shenzhen Futian Huanggang", sub:"No. 28 Fumin Rd, Futian · 2 ห้อง · 3 คืน (14–17) · มี late-night buffet", costTHB:10336.16+10057.79, costLabel:"2 ห้อง × 3 คืน"},
+  {id:"b3", day:"2026-12-17", start:"12:00", dur:15, title:"🏨 Check-out Intercity (ก่อน 12:00 PM)", sub:"พ่อแม่ไปสนามบิน · เรา 2 คนข้ามด่านไปฮ่องกง"},
+  {id:"b4", day:"2026-12-17", start:"15:55", dur:140, title:"✈️ พ่อแม่บินกลับ · SZX → BKK CZ8323", sub:"Shenzhen Bao'an T3 → Suvarnabhumi T1 · ถึง 6:15 PM · ควรถึงสนามบิน ~12:55 PM"},
+  {id:"b5", day:"2026-12-17", start:"14:00", dur:30, title:"🏨 Check-in Ramada Hong Kong Harbour View", sub:"239 Queen's Road West, Sai Ying Pun · Deluxe Harbour View · 1 คืน", costTHB:2664.19, costLabel:"1 คืน"},
+  {id:"b6", day:"2026-12-18", start:"11:00", dur:15, title:"🏨 Check-out Ramada (ก่อน 11:00 AM)", sub:"ลากกระเป๋าไป Disney ฝากที่โรงแรม Disney ได้"},
+  {id:"b7", day:"2026-12-18", start:"12:30", dur:480, title:"🏰 Hong Kong Disneyland — Day 1", sub:"ตั๋ว 2-Day Dated (18 Dec) · Day 2 ต้องใช้วันถัดไปเท่านั้น", costKey:"disneyTix", costLabel:"ตั๋ว 2 วัน × 2 คน (Klook)", editable:true},
+  {id:"b8", day:"2026-12-18", start:"15:00", dur:30, title:"🏨 Check-in Disney's Hollywood Hotel", sub:"Mickey and Friends Standard Room · ไม่รวมอาหารเช้า · ภาษีที่พัก 3% จ่ายหน้างาน", costKey:"disneyHotel", costLabel:"1 คืน", editable:true},
+  {id:"b9", day:"2026-12-19", start:"10:30", dur:480, title:"🏰 Hong Kong Disneyland — Day 2", sub:"ใช้ตั๋วใบเดิม", editable:true},
+  {id:"b10", day:"2026-12-19", start:"11:00", dur:15, title:"🏨 Check-out Hollywood Hotel (ก่อน 11:00 AM)", sub:"ฝากกระเป๋าที่ bell desk แล้วเข้าสวนต่อ"},
+  {id:"b11", day:"2026-12-19", start:"19:00", dur:30, title:"🏨 Check-in The Kowloon Hotel", sub:"19–21 Nathan Road, Tsim Sha Tsui · Superior Room · 1 คืน", costTHB:7874.99, costLabel:"1 คืน", editable:true},
+  {id:"b12", day:"2026-12-20", start:"11:00", dur:15, title:"🏨 Check-out The Kowloon Hotel (ก่อน 11:00 AM)", sub:""},
+  {id:"b13", day:"2026-12-20", start:"16:55", dur:185, title:"✈️ HKG → BKK · HK Express UO702", sub:"Hong Kong Airport T2 → Suvarnabhumi · ถึง 7:00 PM · ถึงสนามบินก่อน ~1:55 PM", costTHB:13610, costLabel:"2 คน"},
+];
+
+/* =========================================================
+   STATE (เก็บใน localStorage ของ browser)
+   ========================================================= */
+const KEY = "szhk-plan-v1";
+const defaultState = () => ({
+  items: [],
+  customPlaces: [],
+  imgOverride: {},
+  bookingTimes: {},
+  bookingDurs: {},
+  rates: {CNY:5.0, HKD:4.5, THB:1},
+  costs: {disneyTix:6740.20, disneyHotel:9439.10},
+});
+let S = load();
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign(defaultState(), JSON.parse(raw)); }catch(e){}
+  return defaultState();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+let ui = {city:"all", cat:"all", q:"", day:DAYS[0].date, editing:null, pendingPlace:null};
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toMin = hhmm => { const [h,m] = hhmm.split(":").map(Number); return h*60+m; };
+const toHHMM = min => `${String(Math.floor(min/60)%24).padStart(2,"0")}:${String(min%60).padStart(2,"0")}`;
+function fmt12(min){
+  const nextDay = min >= 1440; min = ((min % 1440) + 1440) % 1440;
+  let h = Math.floor(min/60), m = min%60, ap = h<12 ? "AM" : "PM";
+  h = h%12 || 12;
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")} <span class="ampm">${ap}</span>${nextDay?" <small>(+1)</small>":""}`;
+}
+const fmt12txt = min => fmt12(min).replace(/<[^>]+>/g,"");
+const thb = n => "฿" + Math.round(n).toLocaleString("en-US");
+const allPlaces = () => PLACES.concat(S.customPlaces);
+const placeById = id => allPlaces().find(p => p.id === id);
+const dayByDate = d => DAYS.find(x => x.date === d);
+const dayLabel = d => { const x = dayByDate(d); return `${x.dow} ${+d.slice(8)} Dec`; };
+const imgFor = p => S.imgOverride[p.id] || p.img || `images/${p.id}.jpg`;
+const cityColor = c => c==="sz" ? "var(--sz)" : c==="hk" ? "var(--hk)" : "linear-gradient(90deg,var(--sz),var(--hk))";
+const mapLink = p => p.city==="sz"
+  ? `https://uri.amap.com/search?keyword=${encodeURIComponent(p.zh || p.name)}&city=深圳`
+  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " Hong Kong")}`;
+const defaultPax = (date, startMin) => { const d = dayByDate(date); return (d.paxAfterNoon && startMin >= 720) ? d.paxAfterNoon : d.pax; };
+
+function photoHTML(p, cls="ph"){
+  const c = CATS[p.cat] || CATS.sight;
+  const grad = p.city==="sz" ? "linear-gradient(135deg,#c8102e,#f59e0b)" : "linear-gradient(135deg,#0b6e6e,#3b82f6)";
+  return `<div class="${cls}">
+    <div class="fallback" style="background:${grad}"><span class="em">${c.em}</span>${cls==="ph"?`<small>${esc(imgFor(p))}</small>`:""}</div>
+    <img src="${esc(imgFor(p))}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">
+    ${cls==="ph"?`<span class="tag ${p.city}">${p.city==="sz"?"Shenzhen":"Hong Kong"}</span>`:""}
+  </div>`;
+}
+
+/* bookings + user items, with costs */
+function bookingItems(){
+  return BOOKINGS.map(b => {
+    const start = S.bookingTimes[b.id] ?? toMin(b.start);
+    const dur = S.bookingDurs?.[b.id] ?? b.dur;
+    let cost = b.costTHB ?? (b.costKey ? (S.costs[b.costKey] ?? defaultState().costs[b.costKey]) : null);
+    return {...b, start, dur, booking:true, costTHB:cost, needsCost: b.costKey && cost==null};
+  });
+}
+function itemCostTHB(it){
+  if(it.booking) return it.costTHB || 0;
+  return (Number(it.price)||0) * (Number(it.pax)||0) * (S.rates[it.cur]||0);
+}
+function itemsForDay(date){
+  return bookingItems().filter(b => b.day===date)
+    .concat(S.items.filter(i => i.day===date))
+    .sort((a,b) => a.start - b.start || (b.booking?1:0)-(a.booking?1:0));
+}
+
+/* =========================================================
+   RENDER — LIBRARY
+   ========================================================= */
+function renderCats(){
+  const counts = {};
+  allPlaces().filter(p => ui.city==="all" || p.city===ui.city).forEach(p => counts[p.cat]=(counts[p.cat]||0)+1);
+  $("#cats").innerHTML = [`<button class="cat ${ui.cat==="all"?"on":""}" data-cat="all">ทั้งหมด</button>`]
+    .concat(Object.entries(CATS).filter(([k])=>counts[k]).map(([k,v]) =>
+      `<button class="cat ${ui.cat===k?"on":""}" data-cat="${k}">${v.em} ${v.label} <span style="opacity:.6">${counts[k]}</span></button>`)).join("");
+}
+function renderGrid(){
+  const q = ui.q.trim().toLowerCase();
+  const used = new Set(S.items.map(i => i.placeId));
+  const list = allPlaces().filter(p =>
+    (ui.city==="all" || p.city===ui.city) && (ui.cat==="all" || p.cat===ui.cat) &&
+    (!q || [p.name,p.zh,p.area,p.desc,p.tip,CATS[p.cat]?.label].join(" ").toLowerCase().includes(q)));
+  $("#libCount").textContent = `${list.length} ที่`;
+  $("#grid").innerHTML = list.map(p => `
+    <article class="card" draggable="true" data-id="${p.id}">
+      <div style="position:relative">${photoHTML(p)}${used.has(p.id)?`<span class="usedtag">✓ อยู่ในแพลน</span>`:""}</div>
+      <div class="cbody">
+        <h3>${esc(p.name)}</h3>
+        <div class="zh">${esc(p.zh||"")}</div>
+        <div class="meta">
+          <span>📍 ${esc(p.area||"")}</span>
+          <span class="price">${p.price ? `~${p.cur} ${p.price}` : "ฟรี / ไม่มีค่าเข้า"}</span>
+          <span>⏱ ${p.dur>=60?`${Math.floor(p.dur/60)} ชม.${p.dur%60?` ${p.dur%60} น.`:""}`:`${p.dur} น.`}</span>
+        </div>
+        ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:""}
+        ${p.tip?`<div class="tip">💡 ${esc(p.tip)}</div>`:""}
+        <div class="cfoot">
+          <button class="btn primary" data-add="${p.id}">＋ ใส่ตาราง</button>
+          <a href="${mapLink(p)}" target="_blank" rel="noopener">🗺 แผนที่</a>
+          <button class="linkbtn" data-img="${p.id}" style="margin-left:auto">เปลี่ยนรูป</button>
+        </div>
+      </div>
+    </article>`).join("") || `<div class="empty" style="grid-column:1/-1">ไม่เจอสถานที่ที่ค้นหา</div>`;
+}
+
+/* =========================================================
+   RENDER — PLANNER
+   ========================================================= */
+function renderDays(){
+  $("#days").innerHTML = DAYS.map(d => {
+    const n = S.items.filter(i=>i.day===d.date).length;
+    return `<button class="day ${ui.day===d.date?"on":""}" data-day="${d.date}">
+      <span class="dot" style="background:${cityColor(d.city)}"></span>${d.dow} ${+d.date.slice(8)}
+      <small>${d.city==="sz"?"Shenzhen":d.city==="hk"?"Hong Kong":"SZ → HK"} · ${n} ที่</small></button>`;
+  }).join("");
+  const d = dayByDate(ui.day);
+  $("#dayinfo").innerHTML = `<span>👥 <b>${d.pax} คน</b>${d.paxAfterNoon?` → <b>${d.paxAfterNoon} คน</b> หลังเที่ยง`:""}</span><span>🛏 คืนนี้: <b>${esc(d.stay)}</b></span>`;
+}
+function renderTimeline(){
+  const list = itemsForDay(ui.day);
+  const userCount = list.filter(i=>!i.booking).length;
+  let html = "", prevEnd = null, total = 0;
+  list.forEach(it => {
+    const end = it.start + it.dur;
+    const overlap = prevEnd!=null && it.start < prevEnd && !it.booking;
+    if(prevEnd!=null && it.start - prevEnd >= 90 && !it.booking) html += `<div class="gap">ว่าง ${Math.floor((it.start-prevEnd)/60)} ชม.${(it.start-prevEnd)%60?` ${(it.start-prevEnd)%60} น.`:""}</div>`;
+    const p = it.placeId ? placeById(it.placeId) : null;
+    const cost = itemCostTHB(it); total += cost;
+    const costTxt = it.booking
+      ? (it.needsCost ? `<span class="badge warn">ยังไม่ใส่ราคา → ⚙️</span>` : it.costTHB ? `${thb(it.costTHB)} <span style="color:var(--muted);font-weight:400">· ${esc(it.costLabel||"")} · จ่ายแล้ว</span>` : "")
+      : (Number(it.price) ? `${thb(cost)} <span style="color:var(--muted);font-weight:400">(${it.cur} ${it.price} × ${it.pax} คน)</span>` : `<span style="color:var(--muted);font-weight:400">ฟรี</span>`);
+    html += `<div class="item ${it.booking?"booking":""}">
+      <div class="time">${fmt12(it.start)}<span class="to">→ ${fmt12(end)}</span></div>
+      <div class="ibody">
+        ${p ? photoHTML(p,"thumb") : `<div class="thumb"><div class="fallback" style="background:${it.booking?"var(--book-soft)":"var(--bg)"}">${it.booking?"📌":"📝"}</div></div>`}
+        <div style="min-width:0;flex:1">
+          <div class="ititle">${esc(it.title)}${it.booking?`<span class="badge book">จองแล้ว</span>`:""}${overlap?`<span class="badge warn">⚠️ เวลาชน</span>`:""}</div>
+          ${it.sub?`<div class="isub">${esc(it.sub)}</div>`:""}
+          ${p?`<div class="isub">${esc(p.zh||"")} · ${esc(p.area||"")} · <a href="${mapLink(p)}" target="_blank" rel="noopener">แผนที่</a></div>`:""}
+          ${it.note?`<div class="inote">📝 ${esc(it.note)}</div>`:""}
+          ${costTxt?`<div class="icost">${costTxt}</div>`:""}
+          ${(!it.booking || it.editable)?`<div class="iact">
+            <button class="linkbtn" data-edit="${it.id}">แก้เวลา${it.booking?"":"/รายละเอียด"}</button>
+            ${!it.booking?`<button class="linkbtn" data-dup="${it.id}">คัดลอก</button><button class="linkbtn" data-del="${it.id}" style="color:#b91c1c">ลบ</button>`:""}
+          </div>`:""}
+        </div>
+      </div>
+    </div>`;
+    prevEnd = Math.max(prevEnd ?? 0, end);
+  });
+  if(!userCount) html += `<div class="empty" style="margin-top:12px">ยังไม่มีแพลนวันนี้<br>กด <b>＋ ใส่ตาราง</b> ที่การ์ดสถานที่ หรือลากการ์ดมาวางตรงนี้</div>`;
+  $("#timeline").innerHTML = html;
+  $("#dayTotal").innerHTML = `วันนี้ประมาณ <b class="mono">${thb(total)}</b>`;
+}
+function renderTotals(){
+  let booked = 0, plan = 0, missing = 0;
+  bookingItems().forEach(b => { if(b.needsCost) missing++; booked += b.costTHB||0; });
+  S.items.forEach(i => plan += itemCostTHB(i));
+  $("#totals").innerHTML = `
+    <span class="chip">จองแล้ว <b class="mono">${thb(booked)}</b>${missing?` <span style="color:var(--warn)">(+Disney ยังไม่ใส่)</span>`:""}</span>
+    <span class="chip">ค่าเที่ยว/กิน ~<b class="mono">${thb(plan)}</b></span>
+    <span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">รวม ~<b class="mono">${thb(booked+plan)}</b></span>`;
+  $("#mCount").textContent = S.items.length ? `(${S.items.length})` : "";
+}
+function render(){ renderCats(); renderGrid(); renderDays(); renderTimeline(); renderTotals(); renderPrint(); }
+
+function renderPrint(){
+  $("#printView").innerHTML = `<h1>Shenzhen × Hong Kong · 14–20 Dec 2026</h1>` + DAYS.map(d =>
+    `<h2>${dayLabel(d.date)} — 🛏 ${esc(d.stay)}</h2><table>${itemsForDay(d.date).map(it => {
+      const p = it.placeId ? placeById(it.placeId) : null;
+      return `<tr><td class="t">${fmt12txt(it.start)} – ${fmt12txt(it.start+it.dur)}</td><td><b>${esc(it.title)}</b>${p?` · ${esc(p.zh||"")}`:""}${it.sub?`<br>${esc(it.sub)}`:""}${it.note?`<br>📝 ${esc(it.note)}`:""}</td><td style="text-align:right;white-space:nowrap">${itemCostTHB(it)?thb(itemCostTHB(it)):""}</td></tr>`;
+    }).join("")}</table>`).join("");
+}
+
+/* =========================================================
+   ITEM DIALOG
+   ========================================================= */
+const dlg = $("#itemDlg");
+(function fillSelects(){
+  $("#fH").innerHTML = Array.from({length:12},(_,i)=>`<option>${String(i+1).padStart(2,"0")}</option>`).join("");
+  $("#fM").innerHTML = ["00","05","10","15","20","25","30","35","40","45","50","55"].map(m=>`<option>${m}</option>`).join("");
+  $("#fDH").innerHTML = Array.from({length:13},(_,i)=>`<option>${i}</option>`).join("");
+  $("#fDay").innerHTML = DAYS.map(d=>`<option value="${d.date}">${dayLabel(d.date)} · ${d.city==="sz"?"Shenzhen":d.city==="hk"?"Hong Kong":"SZ → HK"}</option>`).join("");
+  $("#pCat").innerHTML = Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.em} ${v.label}</option>`).join("");
+})();
+function setTimeFields(min){
+  let h = Math.floor(min/60)%24, m = min%60;
+  $("#fAP").value = h<12 ? "AM" : "PM";
+  $("#fH").value = String(h%12||12).padStart(2,"0");
+  $("#fM").value = String(Math.round(m/5)*5%60).padStart(2,"0");
+}
+function getStart(){
+  let h = +$("#fH").value % 12; if($("#fAP").value==="PM") h += 12;
+  return h*60 + +$("#fM").value;
+}
+const getDur = () => Math.max(15, +$("#fDH").value*60 + +$("#fDM").value);
+function updatePreview(){
+  const s = getStart(), e = s + getDur();
+  $("#fPreview").innerHTML = `${fmt12(s)} → ${fmt12(e)}`;
+  const date = $("#fDay").value, editingId = ui.editing?.id;
+  const clash = itemsForDay(date).filter(i => i.id!==editingId && s < i.start+i.dur && e > i.start);
+  $("#fWarn").innerHTML = clash.length ? `⚠️ ชนกับ: ${clash.map(c=>esc(c.title)).join(", ")}` : "";
+  if(!ui.editing || !ui.editing.booking){
+    if(!ui._paxTouched) $("#fPax").value = defaultPax(date, s);
+  }
+}
+["fH","fM","fAP","fDH","fDM","fDay"].forEach(id => $("#"+id).addEventListener("change", updatePreview));
+$("#fPax").addEventListener("input", () => ui._paxTouched = true);
+
+function suggestStart(date){
+  const list = itemsForDay(date);
+  const last = list.filter(i=>!i.booking || i.dur < 400).reduce((m,i)=>Math.max(m, i.start+i.dur), 0);
+  const base = last ? Math.ceil(last/15)*15 + 15 : 9*60;
+  return Math.min(base, 22*60);
+}
+function openAdd(placeId, date){
+  const p = placeById(placeId);
+  ui.editing = null; ui.pendingPlace = p; ui._paxTouched = false;
+  const d = date || (p.city==="sz" ? (dayByDate(ui.day).city!=="hk" ? ui.day : "2026-12-14") : (dayByDate(ui.day).city!=="sz" ? ui.day : "2026-12-17"));
+  $("#itemDlgTitle").textContent = "ใส่ลงตาราง";
+  $("#fTitle").value = p.name; $("#fDay").value = d;
+  setTimeFields(suggestStart(d));
+  $("#fDH").value = Math.floor(p.dur/60); $("#fDM").value = String(Math.round((p.dur%60)/15)*15 % 60);
+  $("#fPrice").value = p.price||0; $("#fCur").value = p.cur||"CNY";
+  $("#fNote").value = p.cat==="move" ? "" : (p.tip || "");
+  $("#fCostRow").style.display = ""; $("#fTitleWrap").style.display = "";
+  updatePreview(); dlg.showModal();
+}
+function openCustom(){
+  ui.editing = null; ui.pendingPlace = null; ui._paxTouched = false;
+  $("#itemDlgTitle").textContent = "เพิ่มรายการเอง";
+  $("#fTitle").value = ""; $("#fDay").value = ui.day;
+  setTimeFields(suggestStart(ui.day)); $("#fDH").value = 1; $("#fDM").value = "0";
+  $("#fPrice").value = 0; $("#fCur").value = dayByDate(ui.day).city==="hk" ? "HKD" : "CNY"; $("#fNote").value = "";
+  $("#fCostRow").style.display = ""; $("#fTitleWrap").style.display = "";
+  updatePreview(); dlg.showModal();
+}
+function openEdit(id){
+  const b = bookingItems().find(x=>x.id===id);
+  const it = b || S.items.find(x=>x.id===id);
+  ui.editing = it; ui.pendingPlace = null; ui._paxTouched = true;
+  $("#itemDlgTitle").textContent = b ? "แก้เวลา (รายการที่จองแล้ว)" : "แก้รายการ";
+  $("#fTitle").value = it.title; $("#fDay").value = it.day;
+  setTimeFields(it.start); $("#fDH").value = Math.floor(it.dur/60); $("#fDM").value = String(Math.round((it.dur%60)/15)*15%60);
+  $("#fPrice").value = it.price||0; $("#fCur").value = it.cur||"CNY"; $("#fPax").value = it.pax||2; $("#fNote").value = it.note||"";
+  $("#fCostRow").style.display = b ? "none" : ""; $("#fTitleWrap").style.display = b ? "none" : "";
+  $("#fDay").disabled = !!b;
+  updatePreview(); dlg.showModal();
+}
+$("#fCancel").onclick = () => dlg.close();
+dlg.addEventListener("close", () => { $("#fDay").disabled = false; });
+$("#itemForm").addEventListener("submit", e => {
+  const start = getStart(), dur = getDur();
+  if(ui.editing?.booking){
+    S.bookingTimes[ui.editing.id] = start;
+    S.bookingDurs = S.bookingDurs || {}; S.bookingDurs[ui.editing.id] = dur;
+  } else {
+    const data = {title:$("#fTitle").value.trim() || "รายการ", day:$("#fDay").value, start, dur,
+      price:+$("#fPrice").value||0, cur:$("#fCur").value, pax:+$("#fPax").value||1, note:$("#fNote").value.trim()};
+    if(ui.editing){ Object.assign(ui.editing, data); }
+    else S.items.push({id:"i"+Date.now().toString(36), placeId:ui.pendingPlace?.id||null, ...data});
+    ui.day = data.day;
+  }
+  save(); render();
+});
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+$("#citySeg").onclick = e => { const b = e.target.closest("button"); if(!b) return;
+  ui.city = b.dataset.city; ui.cat = "all";
+  [...$("#citySeg").children].forEach(x => x.classList.toggle("on", x===b)); renderCats(); renderGrid(); };
+$("#cats").onclick = e => { const b = e.target.closest("[data-cat]"); if(!b) return; ui.cat = b.dataset.cat; renderCats(); renderGrid(); };
+$("#search").oninput = e => { ui.q = e.target.value; renderGrid(); };
+$("#grid").onclick = e => {
+  const add = e.target.closest("[data-add]"); if(add) return openAdd(add.dataset.add);
+  const img = e.target.closest("[data-img]");
+  if(img){ const p = placeById(img.dataset.img);
+    const url = prompt(`ลิงก์รูปของ "${p.name}"\n(URL รูป หรือ path เช่น images/${p.id}.jpg — เว้นว่าง = ใช้ค่าเดิม)`, S.imgOverride[p.id] || "");
+    if(url===null) return; if(url.trim()) S.imgOverride[p.id] = url.trim(); else delete S.imgOverride[p.id];
+    save(); render(); }
+};
+$("#grid").addEventListener("dragstart", e => { const c = e.target.closest(".card"); if(c) e.dataTransfer.setData("text/plain", c.dataset.id); });
+const tl = $("#timeline");
+tl.addEventListener("dragover", e => { e.preventDefault(); tl.classList.add("dragover"); });
+tl.addEventListener("dragleave", () => tl.classList.remove("dragover"));
+tl.addEventListener("drop", e => { e.preventDefault(); tl.classList.remove("dragover");
+  const id = e.dataTransfer.getData("text/plain"); if(placeById(id)) openAdd(id, ui.day); });
+tl.onclick = e => {
+  const ed = e.target.closest("[data-edit]"); if(ed) return openEdit(ed.dataset.edit);
+  const du = e.target.closest("[data-dup]");
+  if(du){ const it = S.items.find(x=>x.id===du.dataset.dup); S.items.push({...it, id:"i"+Date.now().toString(36), start:it.start+it.dur}); save(); render(); return; }
+  const de = e.target.closest("[data-del]");
+  if(de){ const it = S.items.find(x=>x.id===de.dataset.del);
+    if(confirm(`ลบ "${it.title}" ออกจากตาราง?`)){ S.items = S.items.filter(x=>x!==it); save(); render(); } }
+};
+$("#days").onclick = e => { const b = e.target.closest("[data-day]"); if(!b) return; ui.day = b.dataset.day; renderDays(); renderTimeline(); };
+$("#btnCustomItem").onclick = openCustom;
+$("#mtabs").onclick = e => { const b = e.target.closest("button"); if(!b) return;
+  $("#layout").dataset.view = b.dataset.v; [...$("#mtabs").children].forEach(x=>x.classList.toggle("on", x===b)); window.scrollTo(0,0); };
+
+/* custom place */
+const placeDlg = $("#placeDlg");
+$("#btnCustomPlace").onclick = () => { $("#placeForm").reset(); $("#pCity").value = ui.city==="hk"?"hk":"sz"; placeDlg.showModal(); };
+$("#placeForm").addEventListener("submit", () => {
+  const city = $("#pCity").value;
+  S.customPlaces.push({id:"c-"+Date.now().toString(36), city, cat:$("#pCat").value, name:$("#pName").value.trim(), zh:$("#pZh").value.trim(),
+    area:$("#pArea").value.trim(), price:+$("#pPrice").value||0, cur:city==="hk"?"HKD":"CNY", dur:+$("#pDur").value||60,
+    desc:$("#pDesc").value.trim(), img:$("#pImg").value.trim()||undefined, custom:true});
+  save(); render();
+});
+
+/* settings */
+const setDlg = $("#setDlg");
+$("#btnSettings").onclick = () => {
+  $("#sCNY").value = S.rates.CNY; $("#sHKD").value = S.rates.HKD;
+  $("#sDisneyTix").value = S.costs.disneyTix ?? ""; $("#sDisneyHotel").value = S.costs.disneyHotel ?? "";
+  setDlg.showModal();
+};
+$("#setForm").addEventListener("submit", () => {
+  S.rates.CNY = +$("#sCNY").value || S.rates.CNY; S.rates.HKD = +$("#sHKD").value || S.rates.HKD;
+  const t = $("#sDisneyTix").value, h = $("#sDisneyHotel").value;
+  S.costs.disneyTix = t==="" ? null : +t; S.costs.disneyHotel = h==="" ? null : +h;
+  save(); render();
+});
+$("#btnReset").onclick = () => { if(confirm("ล้างทุกอย่างที่เพิ่มเอง (ตาราง, สถานที่, รูป, เรท) แล้วเริ่มใหม่?")){ S = defaultState(); save(); setDlg.close(); render(); } };
+
+/* export / import */
+$("#btnExport").onclick = () => {
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:"application/json"});
+  const a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(blob), download:"szhk-plan.json"});
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$("#btnImport").onclick = () => $("#fileImport").click();
+$("#fileImport").onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{ S = Object.assign(defaultState(), JSON.parse(await f.text())); save(); render(); alert("นำเข้าแพลนแล้ว ✓"); }
+  catch(err){ alert("ไฟล์ไม่ถูกต้อง"); }
+  e.target.value = "";
+};
+
+render();
+</script>
+</body>
+</html>
